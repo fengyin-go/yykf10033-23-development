@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.routers import ROUTERS
 from app.store import store
+from app.services.receipt_ledger import seed_demo
 
 app = FastAPI(title="信贷审批协作台", version="1.0.0")
 
@@ -38,3 +39,13 @@ def overview() -> dict[str, object]:
 # 否则固定路径会被动态路径抢先匹配。
 for module in ROUTERS:
     app.include_router(module.router)
+
+
+@app.on_event("startup")
+def bootstrap_ledger() -> None:
+    """启动时确认台账可用，并按环境变量决定是否补一笔演示回执。"""
+    from app import db
+
+    with db.session() as conn:
+        conn.execute("SELECT 1")
+    seed_demo()

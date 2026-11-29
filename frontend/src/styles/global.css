@@ -84,3 +84,13 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .cross-name { display: block; font-size: 13px; font-weight: 600; }
 .cross-value { font-size: 20px; color: var(--brand); }
 .cross-desc { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+/* 放款回执台账 */
+.receipt-panel { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 12px 0; }
+.receipt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.receipt-head h3 { margin: 0 0 4px; font-size: 15px; }
+.receipt-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0; }
+.receipt-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.receipt-form input { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+.credit-summary { margin-top: 14px; }
+.credit-summary h4 { margin: 0 0 6px; font-size: 14px; color: var(--brand); }
+.stat-card.mismatch { border-color: #b42318; background: #fff5f4; }

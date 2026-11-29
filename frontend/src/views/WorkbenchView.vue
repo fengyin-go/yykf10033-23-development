@@ -110,6 +110,8 @@
       </div>
     </section>
 
+    <ReceiptLedger v-if="meta.key === 'disburse'" />
+
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
@@ -129,6 +131,7 @@ import {
   loadOverview,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import ReceiptLedger from '@/views/ReceiptLedger.vue'
 
 // 跨模块联动关系映射
 const CROSS_FLOW_MAP: Record<string, { label: string; targets: Array<{ key: string; name: string; desc: string }> }> = {

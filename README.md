@@ -78,3 +78,29 @@ npm run dev
   `frontend/src/domain/<模块>.ts`，用于承载各模块的业务规则。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 放款回执与授信占额
+
+放款管理除了改“已放款”状态，还维护一份落盘的银行回执台账
+（`backend/app/services/receipt_ledger.py`，数据在 SQLite）。银行付款成功后，
+回执和授信占额一起持久化，进程重启后仍可按原放款单号或银行流水号查询。
+
+| 接口 | 说明 |
+| --- | --- |
+| `POST /api/disburse/receipts` | 接收银行回执并幂等入账；同号重发只返回首次凭据 |
+| `GET /api/disburse/receipts?放款单号=…` | 按放款单号查回执（接受 id / 登记单号 / 合同号） |
+| `GET /api/disburse/receipts?银行流水号=…` | 按银行流水号查回执与责任方 |
+| `GET /api/disburse/receipts/ledger` | 财务刷新账簿：回执总额与授信已用/预留是否一致 |
+| `POST /api/disburse/receipts/{id}/reconcile` | 财务核对金额一致后计入已用额度 |
+| `POST /api/disburse/receipts/{id}/reverse` | 冲正未对账回执，凭据保留 |
+| `GET /api/credit_line/{id}/position` | 额度单当前占额与回执待办 |
+| `POST /api/credit_line/approvals` | 审批新额度请求，未对账回执仍先占用额度 |
+
+口径：
+
+- 回执以银行流水号为唯一键，一次成功回执只入账一次，`payment_instruction_count` 不会增加；
+- 未对账的回执金额计入 `receipt_reserved_amount`，继续受额度控制，不算未使用余额；
+- 只有财务确认“回执金额 == 放款单金额”后，才转为 `receipt_used_amount` 并释放预留；
+- 可用额度 = 授信总额 − 已用额度（基线 + 已对账回执）− 预留（待对账回执 + 审批占用）；
+- 台账库默认在 `backend/var/ledger.sqlite3`，可用 `LEDGER_DB_PATH` 指向其他位置。
+

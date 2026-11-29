@@ -233,3 +233,29 @@ export function moduleMeta(key: string): ModuleMeta {
   if (!meta) throw new Error(`没有登记名为 ${key} 的业务模块`)
   return meta
 }
+
+// 放款回执不是独立业务模块，而是放款管理下的台账视图；单独登记它的字段，
+// 避免把回执字段混进放款单列表。字段名与后端 SQLite 台账保持一致。
+export const RECEIPT_FIELDS = [
+  "voucher_no",
+  "disburse_order_no",
+  "bank_serial_no",
+  "amount",
+  "status",
+  "reconciliation_status",
+  "customer",
+  "responsible_party",
+] as const
+
+export type ReceiptField = (typeof RECEIPT_FIELDS)[number]
+
+export const RECEIPT_LABELS: Record<ReceiptField, string> = {
+  voucher_no: "回执凭据号",
+  disburse_order_no: "放款单号",
+  bank_serial_no: "银行流水号",
+  amount: "回执金额",
+  status: "回执状态",
+  reconciliation_status: "对账结论",
+  customer: "关联客户",
+  responsible_party: "责任方",
+}

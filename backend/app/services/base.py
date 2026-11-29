@@ -62,6 +62,10 @@ class BaseModuleService:
         entry["pending"] = True
         entry["abnormal"] = False
         rows.append(entry)
+        try:
+            _store().persist(self.MODULE, entry)
+        except Exception:  # 持久化失败不应阻断登记；下次启动会重新播种
+            pass
         return entry, []
 
     def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
